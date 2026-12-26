@@ -7,13 +7,27 @@ using System.Linq;
 namespace ZapretDesktop {
     // Observe only. No reinjection, logging or payload retention.
     internal sealed class Traffic : IDisposable {
-        const string Dll=Profiles.Bin+@"\WinDivert.dll";
-        [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]
-        static extern IntPtr WinDivertOpen(string filter,int layer,short priority,ulong flags);
-        [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]
-        static extern bool WinDivertRecv(IntPtr h,[Out]byte[] packet,uint size,out uint length,[Out]byte[] address);
-        [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]
-        static extern bool WinDivertClose(IntPtr h);
+        [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
+        static extern IntPtr LoadLibraryEx(string name,IntPtr file,uint flags);
+        [DllImport("kernel32.dll",ExactSpelling=true)]
+        static extern IntPtr GetProcAddress(IntPtr module,string name);
+        static readonly IntPtr Library=LoadLibraryEx(System.IO.Path.Combine(Profiles.Bin,"WinDivert.dll"),IntPtr.Zero,0x900);
+        static Delegate Bind(string name,Type type) {
+            if(Library==IntPtr.Zero)throw new DllNotFoundException();
+            var proc=GetProcAddress(Library,name);
+            if(proc==IntPtr.Zero)throw new EntryPointNotFoundException();
+            return Marshal.GetDelegateForFunctionPointer(proc,type);
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        delegate IntPtr Open(string filter,int layer,short priority,ulong flags);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        delegate bool Recv(IntPtr h,[Out]byte[] packet,uint size,out uint length,[Out]byte[] address);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        delegate bool Close(IntPtr h);
+        static readonly Open WinDivertOpen=(Open)Bind("WinDivertOpen",typeof(Open));
+        static readonly Recv WinDivertRecv=(Recv)Bind("WinDivertRecv",typeof(Recv));
+        static readonly Close WinDivertClose=(Close)Bind("WinDivertClose",typeof(Close));
+        static Traffic() {}
         readonly string[] domains;
         readonly Dictionary<ulong,int> flows=new Dictionary<ulong,int>();
         IntPtr handle;
@@ -80,3 +94,5 @@ namespace ZapretDesktop {
         public void Dispose(){live=false;var h=Interlocked.Exchange(ref handle,IntPtr.Zero);if(h!=IntPtr.Zero)WinDivertClose(h);}
     }
 }
+
+

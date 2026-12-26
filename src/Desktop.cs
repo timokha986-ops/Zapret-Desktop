@@ -20,7 +20,7 @@ using Drawing=System.Drawing;
 
 [assembly: AssemblyTitle("Zapret")]
 [assembly: AssemblyDescription("Профили YouTube, Discord и Fortnite")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 namespace ZapretDesktop {
     internal sealed partial class Desktop : IDisposable {
         const string RunPath=@"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -274,7 +274,7 @@ namespace ZapretDesktop {
             busy=true; hint="";
             bool automatic=strategy==0;
             Page("Home");
-            Txt("Status").Text=code==0?"Выключение…":current==0?"Включение…":"Переключение…";
+            Txt("Status").Text=code==0?"Выключение…":current==0?(!Directory.Exists(Profiles.Bin)?"Загрузка компонентов…":"Включение…"):"Переключение…";
             try {
                 work=Task.Run(()=>{lock(session) Switch(code,automatic);});
                 await work;
@@ -432,5 +432,6 @@ namespace ZapretDesktop {
         }
     }
 }
+
 
 

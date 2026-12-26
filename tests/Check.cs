@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +11,11 @@ class Check {
     static int Main(string[] args) {
         if(args.Length==2 && args[0]=="--worker") return Engine.Worker(args[1]);
         try {
-            using(Profiles.Verify()) Console.WriteLine("Pinned engine and 7 dependencies OK");
+            if(args.Length==1 && args[0]=="--prepare-test") {
+                using(var s=new Session()){s.Request(33);}
+                using(Profiles.Verify())Console.WriteLine("Runtime verified, 62 profiles OK");
+                return 0;
+            }
             for(int v=0;v<=1;v++) for(int m=1;m<32;m++) for(int s=0;s<2;s++) {
                 string rules=Profiles.Build(m,v,s!=0);
                 for(int n=0;n<5;n++)
@@ -63,3 +67,4 @@ class Check {
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
 }
+

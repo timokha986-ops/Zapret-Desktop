@@ -4,7 +4,7 @@ Push-Location $PSScriptRoot
 try {
     $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $compiler=Join-Path $fx 'csc.exe'
-    $common=@('/nologo','/platform:x64','/codepage:65001','/optimize+','/r:System.ServiceProcess.dll','src\Profiles.cs','src\Engine.cs','src\Traffic.cs','src\Probe.cs')
+    $common=@('/nologo','/platform:x64','/codepage:65001','/optimize+','/r:System.IO.Compression.dll','/r:System.ServiceProcess.dll','src\Profiles.cs','src\Engine.cs','src\Traffic.cs','src\Probe.cs')
     & $compiler /target:exe /utf8output /out:tests\Check.exe @common tests\Check.cs
     if($LASTEXITCODE) { throw 'Check build failed' }
     & .\tests\Check.exe
@@ -22,4 +22,5 @@ try {
         if($LASTEXITCODE) {throw 'GUI build failed'}
     }
 } finally {Pop-Location}
+
 

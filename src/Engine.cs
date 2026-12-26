@@ -159,6 +159,7 @@ namespace ZapretDesktop
                             code|=high<<8; if(code==34)break;
                             string error="";
                             try {
+                                if(code!=0 && code!=32) Profiles.Prepare();
                                 if(code==33) engine.CheckAll();
                                 else if(code!=32) engine.Set(code);
                             } catch(Exception ex) { error=ex.Message; }
@@ -185,7 +186,7 @@ namespace ZapretDesktop
         [DllImport("kernel32.dll",SetLastError=true)]
         static extern bool GetNamedPipeClientProcessId(SafePipeHandle h,out uint pid);
         void Connect() {
-            using(Profiles.Verify()) {}
+
             string id=Guid.NewGuid().ToString("N");
             var sec=new PipeSecurity();
             sec.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User,PipeAccessRights.FullControl,AccessControlType.Allow));
@@ -226,4 +227,5 @@ namespace ZapretDesktop
         }
     }
 }
+
 
